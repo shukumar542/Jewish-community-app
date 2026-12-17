@@ -63,7 +63,6 @@ export default function Login() {
       dispatch(setCredentials({ token: accessToken, user }));
 
 
-      toast.success(res.message ?? 'Login successful');
       router.replace('/(tabs)/home');
     } catch (err: any) {
       const message =

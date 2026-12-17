@@ -62,7 +62,12 @@ export default function EventCard({ event }: { event: any }) {
     const title =
         event.eventTitle ||
         event.title ||
+        event.details?.chosonsName ||
         event.details?.chosonName ||
+        event.details?.boysName ||
+        event.details?.nameOfDeceased ||
+        event.details?.fathersName ||
+        event.details?.parentInLaw1FullName ||
         event.details?.bucherName ||
         event.details?.boyName ||
         event.details?.nifterName ||
@@ -72,6 +77,8 @@ export default function EventCard({ event }: { event: any }) {
     const date = event.details?.date || event.details?.sittingUntil || event.date || '';
     const time =
         event.details?.time ||
+        event.details?.serviceTime ||
+        event.details?.morningPrayerTime ||
         event.details?.zmanShachris ||
         event.time ||
         '';
@@ -83,9 +90,9 @@ export default function EventCard({ event }: { event: any }) {
                 ? `Zman: ${event.details.zmanShachris}`
                 : date || time;
 
-    const hall = event.details?.hallName || event.details?.venueName;
-    const addr = event.details?.address || event.details?.venueAddress || event.location;
-    const desc = event.details?.locationDescription;
+    const hall = event.details?.hallName || event.details?.venueName || event.details?.synagogueVenue;
+    const addr = event.details?.address || event.details?.venueAddress || event.details?.shivaAddress || event.location;
+    const desc = event.details?.locationDescription || event.details?.whoseHouse;
 
     let location = 'Location not specified';
     if (hall && addr) {

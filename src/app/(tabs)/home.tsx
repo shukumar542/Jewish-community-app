@@ -24,7 +24,10 @@ const timeFilterOptions: { label: string; value: DateRange }[] = [
   { label: 'This Week', value: 'this_week' },
 ];
 
-const categoryFilters = ['All', ...eventCategories.map((c) => c.label.trim())];
+const categoryFilters = [
+  { label: 'All', apiValue: 'All' },
+  ...eventCategories.map((c) => ({ label: c.label.trim(), apiValue: c.apiValue })),
+];
 
 export default function Home() {
   const auth = useAppSelector((s) => s?.auth?.user);
@@ -32,13 +35,38 @@ export default function Home() {
   const [activeTimeFilter, setActiveTimeFilter] = useState<DateRange>('all');
   const [activeCategory, setActiveCategory] = useState('All');
 
-  const { data, isLoading, isFetching, isError, refetch } = useGetEventsQuery({
-    dateRange: activeTimeFilter,
-    category: activeCategory !== 'All' ? activeCategory : undefined,
-  });
+  const activeApiCategory =
+    categoryFilters.find((c) => c.label === activeCategory)?.apiValue ?? activeCategory;
 
-  const events = data?.data ?? [];
+  const { data, error, isLoading, isFetching, isError, refetch } =
+    useGetEventsQuery({
+      dateRange: activeTimeFilter,
+      category: activeCategory !== 'All' ? activeApiCategory : undefined,
+    });
 
+  // Some backends reply 404 when a filter matches nothing — that is an empty
+  // result, not a failure, so don't show "Failed to load events".
+  const isNotFound = (error as { status?: unknown } | undefined)?.status === 404;
+  const showError = isError && !isNotFound;
+  const events = showError || isNotFound ? [] : (data?.data ?? []);
+
+  const hasActiveFilter = activeTimeFilter !== 'all' || activeCategory !== 'All';
+  const timeLabel = timeFilterOptions
+    .find((f) => f.value === activeTimeFilter)
+    ?.label.toLowerCase();
+
+  const emptyMessage = !hasActiveFilter
+    ? 'There are no events yet. Check back later!'
+    : activeCategory !== 'All' && activeTimeFilter !== 'all'
+      ? `No "${activeCategory}" events for ${timeLabel}.`
+      : activeCategory !== 'All'
+        ? `No events found in "${activeCategory}".`
+        : `No events found for ${timeLabel}.`;
+
+  const clearFilters = () => {
+    setActiveTimeFilter('all');
+    setActiveCategory('All');
+  };
 
   return (
     <SafeAreaView style={tw`flex-1 bg-white`} edges={['top']}>
@@ -107,7 +135,7 @@ export default function Home() {
           style={tw`mt-3`}
           contentContainerStyle={tw`gap-2 px-5`}
         >
-          {categoryFilters.map((category) => {
+          {categoryFilters.map(({ label: category }) => {
             const isActive = activeCategory === category;
             return (
               <TouchableOpacity
@@ -140,7 +168,7 @@ export default function Home() {
                 Loading events...
               </Text>
             </View>
-          ) : isError ? (
+          ) : showError ? (
             <View style={tw`py-12 items-center justify-center px-4`}>
               <Ionicons name="alert-circle-outline" size={44} color="#ef4444" />
               <Text style={tw`text-gray-800 font-semibold text-base mt-2`}>
@@ -163,8 +191,18 @@ export default function Home() {
                 No events found
               </Text>
               <Text style={tw`text-gray-400 text-xs text-center mt-1`}>
-                No events found for the selected date range and category.
+                {emptyMessage}
               </Text>
+              {hasActiveFilter && (
+                <TouchableOpacity
+                  onPress={clearFilters}
+                  style={tw`bg-amber-500 px-5 py-2.5 rounded-full mt-4`}
+                >
+                  <Text style={tw`text-white font-semibold text-sm`}>
+                    Clear filters
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           ) : (
             events.map((event, index) => (
