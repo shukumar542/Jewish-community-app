@@ -1,3 +1,4 @@
+import { eventCategories } from '@/constants/event-categories';
 import { EventFormSchema } from '@/constants/form-schemas/types';
 import tw from '@/lib/tw';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,11 +23,17 @@ export default function DynamicForm({ schema, onSubmit, isLoading }: Props) {
         let lat = formData.lat;
         let long = formData.long;
 
-        if ((lat === undefined || long === undefined) && formData.address) {
+        // Primary location field (address / venueAddress / shivaAddress)
+        const locationField = schema.sections
+            .flatMap((sec) => sec.fields)
+            .find((f) => f.type === 'location' && !f.key.startsWith('bris'));
+        const locationValue = locationField ? formData[locationField.key] : undefined;
+
+        if ((lat === undefined || long === undefined) && locationValue) {
             try {
                 const res = await fetch(
                     `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-                        formData.address
+                        locationValue
                     )}&format=json&limit=1`,
                     {
                         headers: {
@@ -43,41 +50,24 @@ export default function DynamicForm({ schema, onSubmit, isLoading }: Props) {
             }
         }
 
-        let brisLat = formData.brisLat;
-        let brisLong = formData.brisLong;
-
-        if ((brisLat === undefined || brisLong === undefined) && formData.brisAddress) {
-            try {
-                const res = await fetch(
-                    `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-                        formData.brisAddress
-                    )}&format=json&limit=1`,
-                    {
-                        headers: {
-                            'User-Agent': 'CommunityCelebrationApp/1.0',
-                        },
-                    }
-                );
-                const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
-                    brisLat = parseFloat(data[0].lat);
-                    brisLong = parseFloat(data[0].lon);
-                }
-            } catch (e) {
-            }
-        }
-
         const { eventTitle, ...restDetails } = formData;
 
+        // Backend requires a non-empty eventTitle and an exact category name.
+        const firstFilled = schema.sections
+            .flatMap((sec) => sec.fields)
+            .filter((f) => f.type === 'text')
+            .map((f) => String(formData[f.key] ?? '').trim())
+            .find(Boolean);
+        const category =
+            eventCategories.find((c) => c.key === schema.category)?.apiValue ?? schema.title;
+
         const payload: Record<string, any> = {
-            category: schema.title,
-            ...(eventTitle ? { eventTitle } : (schema.title === 'Chasunah' ? { eventTitle: '' } : {})),
+            category,
+            eventTitle: (eventTitle && String(eventTitle).trim()) || firstFilled || schema.title,
             details: {
                 ...restDetails,
                 ...(lat !== undefined ? { lat } : {}),
                 ...(long !== undefined ? { long } : {}),
-                ...(brisLat !== undefined ? { brisLat } : {}),
-                ...(brisLong !== undefined ? { brisLong } : {}),
             },
         };
 

@@ -10,25 +10,8 @@ export const sabbathSevenBlessingsSchema: EventFormSchema = {
     {
       title: 'Venue',
       fields: [
-        {
-          key: 'address',
-          label: 'Address',
-          type: 'location',
-          placeholder: 'Full address',
-          required: true,
-        },
-        {
-          key: 'locationDescription',
-          label: 'Location Description',
-          type: 'text',
-          placeholder: 'e.g. Dining Room / Basement',
-        },
-        {
-          key: 'date',
-          label: 'Date',
-          type: 'date',
-          required: true,
-        },
+        { key: 'address', label: 'Address', type: 'location', placeholder: 'Full address', required: true },
+        { key: 'date', label: 'Date', type: 'date', required: true },
       ],
     },
   ],

@@ -1,30 +1,19 @@
-import {
-  fatherSection,
-  locationDetailsSection,
-} from './shared-sections';
+import { fatherSection, locationDetailsSection, textField } from './shared-sections';
 import { EventFormSchema } from './types';
 
 export const shalomZacharBrisSchema: EventFormSchema = {
   category: 'zucherVachNacht',
-  title: 'Zucher Vach Nacht',
+  title: 'Zucher-Vochnocht',
   sections: [
     fatherSection,
     locationDetailsSection({
       title: 'Zucher Venue',
-      addressKey: 'address',
-      locationDescriptionKey: 'locationDescription',
-      latKey: 'lat',
-      longKey: 'long',
+      timeKey: 'morningPrayerTime',
+      timeLabel: 'Morning Prayer Time',
     }),
-    locationDetailsSection({
+    {
       title: 'Bris Venue',
-      includeDateTime: true,
-      addressKey: 'brisAddress',
-      locationDescriptionKey: 'brisLocationDescription',
-      latKey: 'brisLat',
-      longKey: 'brisLong',
-      dateKey: 'date',
-      timeKey: 'time',
-    }),
+      fields: [textField('brisAddress', 'Bris Address', 'e.g. Main Shul, 123 Main St')],
+    },
   ],
 };

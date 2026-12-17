@@ -1,4 +1,4 @@
-import { fatherSection } from './shared-sections';
+import { fatherSection, locationDetailsSection } from './shared-sections';
 import { EventFormSchema } from './types';
 
 export const shalomZacharSchema: EventFormSchema = {
@@ -6,23 +6,6 @@ export const shalomZacharSchema: EventFormSchema = {
   title: 'Zocher',
   sections: [
     fatherSection,
-    {
-      title: 'Venue',
-      fields: [
-        {
-          key: 'address',
-          label: 'Address',
-          type: 'location',
-          placeholder: 'Full address',
-          required: true,
-        },
-        {
-          key: 'locationDescription',
-          label: 'Location Description',
-          type: 'text',
-          placeholder: 'e.g. Home of the grandparents',
-        },
-      ],
-    },
+    locationDetailsSection({ whoseHousePlaceholder: 'e.g. Home of the grandparents' }),
   ],
 };

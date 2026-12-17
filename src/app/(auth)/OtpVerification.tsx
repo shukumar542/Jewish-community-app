@@ -83,7 +83,6 @@ export default function OtpVerification() {
         const { accessToken, user } = res.data;
         await saveSession(accessToken, user);
         dispatch(setCredentials({ token: accessToken, user }));
-        toast.success(res?.message || 'OTP verified successfully');
         router.replace('/(tabs)/home');
       }
     } catch (e: any) {
