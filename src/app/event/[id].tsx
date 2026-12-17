@@ -24,6 +24,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
 
 const roleLabels: Record<string, string> = {
+    chosonsName: 'Choson (Groom)',
+    boysName: "Bucher (Bar Mitzvah Boy)",
+    fathersName: 'Father',
+    son: "Father's Father (Ben R')",
+    sonInLaw: "Father's Father-in-Law (Chasan R')",
+    sonInLawOfRabbi: "Father's Father-in-Law (Chasan R')",
+    groomFathersName: "Choson's Father",
+    groomSon: "Choson's Father (Ben R')",
+    groomSonInLaw: "Choson's Father-in-Law (Chasan R')",
+    bridesName: 'Kallah (Bride)',
+    brideFathersName: "Kallah's Father",
+    brideSonOfRabbi: "Kallah's Father (Ben R')",
+    brideSonInLawOfRabbi: "Kallah's Father-in-Law (Chasan R')",
+    matchmakerName: 'Shadchen',
+    nameOfDeceased: 'Nifter',
+    relationToDeceased: 'Relation',
+    namesOfMourners: 'Aveilim',
+    parentInLaw2SonOfRabbi: 'Mechiten #2 Son',
+    parentInLaw1Name: "Choson's Father",
+    parentInLaw2Name: "Kallah's Father",
     chosonName: 'Choson (Groom)',
     chosonsFather: "Choson's Father",
     kallahsFather: "Kallah's Father",
@@ -54,7 +74,7 @@ const roleLabels: Record<string, string> = {
     mechiten2BenR: "Mechiten #2 Father (Ben R')",
     mechiten2ChasanR: "Mechiten #2 Father-in-Law (Chasan R')",
     parentInLaw1FullName: 'Mechiten #1',
-    parentInLaw1Son: 'Mechiten #1 Son',
+    parentInLaw1Son: "Mechiten #1 Son",
     parentInLaw1SonInLaw: 'Mechiten #1 Son-in-Law',
     parentInLaw2FullName: 'Mechiten #2',
     parentInLaw2Son: 'Mechiten #2 Son',
@@ -75,6 +95,11 @@ const ignoredDetailKeys = new Set([
     'zmanShachris',
     'address',
     'venueAddress',
+    'shivaAddress',
+    'synagogueVenue',
+    'serviceTime',
+    'morningPrayerTime',
+    'whoseHouse',
     'hallName',
     'venueName',
     'locationDescription',
@@ -152,7 +177,12 @@ export default function EventDetail() {
     // Title resolution
     const title =
         event?.eventTitle ||
+        details.chosonsName ||
         details.chosonName ||
+        details.boysName ||
+        details.nameOfDeceased ||
+        details.fathersName ||
+        details.parentInLaw1FullName ||
         details.bucherName ||
         details.boyName ||
         details.nifterName ||
@@ -165,6 +195,8 @@ export default function EventDetail() {
     const date = details.date || details.sittingUntil || (event as any)?.date || '';
     const time =
         details.time ||
+        details.serviceTime ||
+        details.morningPrayerTime ||
         details.zmanShachris ||
         (event as any)?.time ||
         '';
@@ -177,9 +209,9 @@ export default function EventDetail() {
                 : date || time || 'Date TBA';
 
     // Venue / Location
-    const hall = details.hallName || details.venueName;
-    const addr = details.address || details.venueAddress || (event as any)?.location;
-    const desc = details.locationDescription;
+    const hall = details.hallName || details.venueName || details.synagogueVenue;
+    const addr = details.address || details.venueAddress || details.shivaAddress || (event as any)?.location;
+    const desc = details.locationDescription || details.whoseHouse;
 
     let location = 'Location not specified';
     if (hall && addr) {
